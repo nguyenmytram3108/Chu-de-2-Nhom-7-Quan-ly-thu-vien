@@ -191,6 +191,7 @@ class UnifiedLibraryApp:
         ttk.Button(frm_search, text="Tìm kiếm", command=self.action_search_book).pack(side=tk.LEFT, padx=6)
         self.lbl_search_time = ttk.Label(frm_search, text="0.0000 ms", foreground="#c0392b", font=("Segoe UI", 9, "bold"))
         self.lbl_search_time.pack(side=tk.LEFT, padx=6)
+        ttk.Button(frm_search, text="Xóa đầu sách", command=self.action_delete_book).pack(side=tk.RIGHT, padx=6)
 
         cols = ("ma", "ten", "tac_gia", "the_loai", "nam", "trang", "so_ban", "luot", "cho")
         self.tree_books = ttk.Treeview(self.tab_books, columns=cols, show="headings", height=16)
@@ -446,6 +447,25 @@ class UnifiedLibraryApp:
         ms = (time.perf_counter() - t0) * 1000
         self._refresh_books_table(res)
         self.status_var.set(f"Sắp xếp {len(res)} sách bằng Merge Sort mất {ms:.2f} ms.")
+        
+    def action_delete_book(self):
+        sel = self.tree_books.selection()
+        ma_sach = self.tree_books.item(sel[0], "values")[0] if sel else self.search_entry.get().strip()
+        b = self.book_bst.search(ma_sach)
+        if not b:
+            messagebox.showwarning("Chưa chọn sách", "Hãy bấm chọn 1 dòng sách trong bảng (hoặc nhập Mã sách vào ô Từ khóa) để xóa!")
+            return
+        if not b.waitlist.is_empty() or any(r.muon_tra.find_active_book(ma_sach) for r in self.reader_bst.inorder_by_id()):
+            messagebox.showwarning("Không thể xóa", f"Sách '{b.ma_sach}' đang có độc giả mượn hoặc đang có hàng đợi đặt trước!")
+            return
+        if not messagebox.askyesno("Xác nhận xóa", f"Bạn có chắc muốn xóa đầu sách '{b.ma_sach} - {b.ten_sach}' khỏi cây BST?"):
+            return
+
+        self.book_bst.delete(ma_sach)
+        self.books_unsorted = [x for x in self.books_unsorted if x.ma_sach != ma_sach]
+        self.books_sorted_id = [x for x in self.books_sorted_id if x.ma_sach != ma_sach]
+        self._refresh_books_table(self.books_sorted_id)
+        self.status_var.set(f"Đã xóa đầu sách {ma_sach} khỏi cây BST.") 
 
     def action_bst_inorder(self):
         if self.book_bst.root:
