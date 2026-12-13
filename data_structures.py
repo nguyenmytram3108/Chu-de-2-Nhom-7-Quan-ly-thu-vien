@@ -100,6 +100,28 @@ class BookBST:
             else:
                 curr = curr.right
         return None
+    
+    def delete(self, ma_sach):
+        self.root = self._delete_rec(self.root, ma_sach)
+
+    def _delete_rec(self, node, ma_sach):
+        if not node:
+            return None
+        if ma_sach < node.book.ma_sach:
+            node.left = self._delete_rec(node.left, ma_sach)
+        elif ma_sach > node.book.ma_sach:
+            node.right = self._delete_rec(node.right, ma_sach)
+        else:
+            if not node.left:
+                return node.right
+            if not node.right:
+                return node.left
+            min_n = node.right
+            while min_n.left:
+                min_n = min_n.left
+            node.book = min_n.book
+            node.right = self._delete_rec(node.right, min_n.book.ma_sach)
+        return node
 
     def inorder_traversal(self):
         res = []
@@ -168,11 +190,11 @@ class BorrowDoublyList:
 # 4. THẺ ĐỘC GIẢ & CÂY NHỊ PHÂN TÌM KIẾM ĐỘC GIẢ (READER BST - KHÓA MATHE)
 # =========================================================================
 class ReaderCard:
-    def __init__(self, ma_the, ho, ten, phai, trang_thai=1):
+    def __init__(self, ma_the, ho, ten, gioi_tinh, trang_thai=1):
         self.ma_the = int(ma_the)          # Số nguyên ngẫu nhiên không trùng
         self.ho = ho
         self.ten = ten
-        self.phai = phai                   # 'Nam' hoặc 'Nữ'
+        self.gioi_tinh = gioi_tinh                   # 'Nam' hoặc 'Nữ'
         self.trang_thai = int(trang_thai)  # 0: bị khóa, 1: đang hoạt động
         self.muon_tra = BorrowDoublyList()
 
