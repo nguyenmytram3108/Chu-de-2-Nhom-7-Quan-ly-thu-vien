@@ -56,7 +56,7 @@ Quanlithuvien/
 | :--- | :--- | :--- | :--- |
 | **Diệu Linh** | `Dieu_Linh` | `src/data_generator.py`<br>`src/main_gui.py` *(khối nạp CSV)* | Xây dựng hàm `generate_library_csv()` sinh 4 file CSV theo phân phối Pareto; tích hợp danh sách lớp và viết hàm `action_generate_csv()`, `action_load_data()`. |
 | **Mỹ Trang** | `My_Trang` | `src/data_structures.py` | Thiết kế và cài đặt thủ công các CTDL & giải thuật: `BookBST`, `ReaderBST`, `BorrowDoublyList`, `ReservationQueue`, `merge_sort`, `binary_search_by_id`, `linear_search_substring`. |
-| **Mỹ Trâm** | `My_Tram` | `src/main_gui.py` *(Tab 1–4)*<br>`src/logo.png` | Xây dựng giao diện Tkinter chuẩn màu HPU2; lập trình toàn bộ nghiệp vụ Tab 1–4 (sắp xếp, tìm kiếm sách, CRUD độc giả, mượn/trả/báo mất, hàng đợi FIFO, lọc quá hạn). |
+| **Mỹ Trâm** | `My_Tram` | `src/main_gui.py` *(Tab 1–4)*<br>`src/logo.png` | Xây dựng giao diện Tkinter; lập trình toàn bộ nghiệp vụ Tab 1–4 (sắp xếp, tìm kiếm sách, CRUD độc giả, mượn/trả/báo mất, hàng đợi FIFO, lọc quá hạn). |
 | **Thu Trà** | `Thu_Tra` | `src/analytics_charts.py`<br>`src/main_gui.py` *(Tab 5–6)* | Cài đặt các hàm vẽ biểu đồ Matplotlib (`run_search_benchmark_and_plot`, `plot_top10_books`, `plot_monthly_borrows`, `plot_queue_length_over_time`) và kết nối Tab 5–6. |
 
 ### Hướng dẫn cài đặt và chạy chương trình
