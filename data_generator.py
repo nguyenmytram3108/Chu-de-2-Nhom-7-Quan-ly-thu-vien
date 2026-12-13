@@ -8,181 +8,278 @@ def generate_library_csv(n_books=10000, seed=42, output_dir="data"):
     random.seed(seed)
     os.makedirs(output_dir, exist_ok=True)
 
-    n_readers = max(1, int(0.5 * n_books))
-    n_borrows = 3 * n_books
-
-    # 1. KHO TRI THỨC SÁCH CHUẨN: Mỗi cuốn sách cố định đúng Thể loại & Tác giả
-    catalog_by_genre = {
-        "Tin học": [
-            ("Cấu trúc dữ liệu và Giải thuật", "Đỗ Xuân Lôi"),
-            ("Lập trình Python từ cơ bản đến nâng cao", "Nguyễn Văn An"),
-            ("Hệ quản trị Cơ sở dữ liệu", "Lê Minh Hoàng"),
-            ("Nhập môn Trí tuệ nhân tạo", "Trần Đức Minh"),
-            ("Mạng máy tính và Truyền thông", "Phạm Quốc Tuấn"),
-            ("Nguyên lý Hệ điều hành", "Hoàng Văn Dũng"),
-            ("Kỹ thuật lập trình C/C++", "Vũ Tuấn Kiệt"),
-            ("Phân tích và Thiết kế hệ thống", "Nguyễn Thị Lan Anh"),
-            ("An toàn và Bảo mật thông tin", "Đặng Minh Sơn"),
-            ("Học máy (Machine Learning) ứng dụng", "Bùi Quang Huy"),
-        ],
-        "Toán học": [
-            ("Giải tích hàm một biến", "Nguyễn Đình Trí"),
-            ("Đại số tuyến tính", "Ngô Việt Trung"),
-            ("Xác suất thống kê ứng dụng", "Đào Hữu Hồ"),
-            ("Toán rời rạc", "Nguyễn Đức Nghĩa"),
-            ("Phương pháp tính", "Lê Trọng Vinh"),
-            ("Tối ưu hóa tuyến tính", "Phan Quốc Khánh"),
-            ("Hệ động lực và Lý thuyết hỗn loạn", "Trần Văn Nhung"),
+    # 1. Kho dữ liệu thực tế cho Sách (Việt Nam & Quốc tế)
+    book_catalog = {
+        "Văn học": [
+            ("Nhà Giả Kim", "Paulo Coelho"),
+            ("Tuổi Trẻ Đáng Giá Bao Nhiêu", "Rosie Nguyễn"),
+            ("Mắt Biếc", "Nguyễn Nhật Ánh"),
+            ("Tôi Thấy Hoa Vàng Trên Cỏ Xanh", "Nguyễn Nhật Ánh"),
+            ("Cho Tôi Xin Một Vé Đi Tuổi Thơ", "Nguyễn Nhật Ánh"),
+            ("Số Đỏ", "Vũ Trọng Phụng"),
+            ("Tắt Đèn", "Ngô Tất Tố"),
+            ("Dế Mèn Phiêu Lưu Ký", "Tô Hoài"),
+            ("Rừng Na Uy", "Haruki Murakami"),
+            ("Kafka Bên Bờ Biển", "Haruki Murakami"),
+            ("Trăm Năm Cô Đơn", "Gabriel García Márquez"),
+            ("Ông Già Và Biển Cả", "Ernest Hemingway"),
+            ("Hoàng Tử Bé", "Antoine de Saint-Exupéry"),
+            ("Chiến Binh Cầu Vồng", "Andrea Hirata"),
+            ("Cây Cam Ngọt Của Tôi", "José Mauro de Vasconcelos"),
+            ("Hai Số Phận", "Jeffrey Archer"),
+            ("Bố Già", "Mario Puzo"),
+            ("Không Gia Đình", "Hector Malot"),
+            ("Đồi Gió Hú", "Emily Brontë"),
+            ("Kiêu Hãnh Và Định Kiến", "Jane Austen"),
         ],
         "Kinh tế": [
-            ("Kinh tế học vi mô", "N. Gregory Mankiw"),
-            ("Kinh tế học vĩ mô", "Paul Samuelson"),
-            ("Nguyên lý Marketing", "Philip Kotler"),
-            ("Quản trị học hiện đại", "Peter Drucker"),
-            ("Tài chính doanh nghiệp", "Trần Ngọc Thơ"),
-            ("Kinh tế lượng cơ bản", "Nguyễn Quang Dong"),
-            ("Khởi nghiệp tinh gọn", "Eric Ries"),
+            ("Đắc Nhân Tâm", "Dale Carnegie"),
+            ("Cha Giàu Cha Nghèo", "Robert T. Kiyosaki"),
+            ("Tư Duy Nhanh Và Chậm", "Daniel Kahneman"),
+            ("Nhà Đầu Tư Thông Minh", "Benjamin Graham"),
+            ("Từ Tốt Đến Vĩ Đại", "Jim Collins"),
+            ("Khởi Nghiệp Tinh Gọn", "Eric Ries"),
+            ("Không Bao Giờ Là Thất Bại", "Chung Ju Yung"),
+            ("Chiến Tranh Tiền Tệ", "Song Hongbing"),
+            ("Quốc Gia Khởi Nghiệp", "Dan Senor & Saul Singer"),
+            ("Tâm Lý Học Về Tiền", "Morgan Housel"),
+            ("Bí Mật Tư Duy Triệu Phú", "T. Harv Eker"),
+            ("Người Giàu Có Nhất Thành Babylon", "George S. Clason"),
+            ("Đọc Vị Bất Kỳ Ai", "David J. Lieberman"),
+            ("Tái Tạo Tổ Chức", "Frederic Laloux"),
         ],
-        "Văn học": [
-            ("Nhà giả kim", "Paulo Coelho"),
-            ("Dế Mèn phiêu lưu ký", "Tô Hoài"),
-            ("Số đỏ", "Vũ Trọng Phụng"),
-            ("Tuổi thơ dữ dội", "Phùng Quán"),
-            ("Cho tôi xin một vé đi tuổi thơ", "Nguyễn Nhật Ánh"),
-            ("Mắt biếc", "Nguyễn Nhật Ánh"),
-            ("Hoàng tử bé", "Antoine de Saint-Exupéry"),
-            ("Ông già và biển cả", "Ernest Hemingway"),
+        "Công nghệ": [
+            ("Clean Code - Mã Sạch", "Robert C. Martin"),
+            ("Giải Thuật Và Lập Trình", "Lê Minh Hoàng"),
+            ("Cấu Trúc Dữ Liệu Và Giải Thuật", "Đỗ Xuân Lôi"),
+            ("Lập Trình Hướng Đối Tượng Với Python", "Dusty Phillips"),
+            ("Trí Tuệ Nhân Tạo Trong Kỷ Nguyên Mới", "Kai-Fu Lee"),
+            ("Thiết Kế Hệ Thống Quy Mô Lớn", "Alex Xu"),
+            ("Nhập Môn Học Máy (Machine Learning)", "Andrew Ng"),
+            ("Lập Trình C++ Cơ Bản Và Nâng Cao", "Phạm Văn Ất"),
+            ("Mạng Máy Tính Và Internet", "James F. Kurose"),
+            ("An Toàn Bảo Mật Thông Tin", "William Stallings"),
+            ("Sức Mạnh Của Dữ Liệu Lớn", "Viktor Mayer-Schönberger"),
+            ("Tư Duy Lập Trình Hiện Đại", "Bjarne Stroustrup"),
         ],
-        "Kỹ năng sống": [
-            ("Đắc nhân tâm", "Dale Carnegie"),
-            ("Nhà lãnh đạo không chức danh", "Robin Sharma"),
-            ("Tư duy nhanh và chậm", "Daniel Kahneman"),
-            ("Thói quen nguyên tử (Atomic Habits)", "James Clear"),
-            ("Tuổi trẻ đáng giá bao nhiêu", "Rosie Nguyễn"),
-            ("Cà phê cùng Tony", "Tony Buổi Sáng"),
+        "Kỹ năng": [
+            ("Thói Quen Nguyên Tử (Atomic Habits)", "James Clear"),
+            ("7 Thói Quen Hiệu Quả", "Stephen R. Covey"),
+            ("Quẳng Gánh Lo Đi Và Vui Sống", "Dale Carnegie"),
+            ("Đời Thay Đổi Khi Chúng Ta Thay Đổi", "Andrew Matthews"),
+            ("Cà Phê Cùng Tony", "Tony Buổi Sáng"),
+            ("Trên Đường Băng", "Tony Buổi Sáng"),
+            ("Hành Trình Về Phương Đông", "Baird T. Spalding"),
+            ("Đi Tìm Lẽ Sống", "Viktor E. Frankl"),
+            ("Hiểu Về Trái Tim", "Minh Niệm"),
+            ("Muôn Kiếp Nhân Sinh", "Nguyên Phong"),
+            ("Sức Mạnh Của Hiện Tại", "Eckhart Tolle"),
+            ("Nghệ Thuật Tinh Tế Của Việc Đếch Quan Tâm", "Mark Manson"),
+        ],
+        "Khoa học": [
+            ("Lược Sử Thời Gian", "Stephen Hawking"),
+            ("Vũ Trụ Trong Vỏ Hạt Dẻ", "Stephen Hawking"),
+            ("Sapiens: Lược Sử Loài Người", "Yuval Noah Harari"),
+            ("Homo Deus: Lược Sử Tương Lai", "Yuval Noah Harari"),
+            ("21 Bài Học Cho Thế Kỷ 21", "Yuval Noah Harari"),
+            ("Vũ Trụ (Cosmos)", "Carl Sagan"),
+            ("Gen: Lịch Sử Và Tương Lai Của Nhân Loại", "Siddhartha Mukherjee"),
+            ("Lược Sử Vạn Vật", "Bill Bryson"),
+            ("Thế Giới Phẳng", "Thomas L. Friedman"),
+            ("Súng, Vi Trùng Và Thép", "Jared Diamond"),
+        ],
+        "Lịch sử": [
+            ("Việt Nam Sử Lược", "Trần Trọng Kim"),
+            ("Đại Việt Sử Ký Toàn Thư", "Ngô Sĩ Liên"),
+            ("Lịch Sử Văn Minh Thế Giới", "Will Durant"),
+            ("Điện Biên Phủ - Điểm Hẹn Lịch Sử", "Võ Nguyên Giáp"),
+            ("Xứ Đàng Trong", "Li Tana"),
+            ("Bên Thắng Cuộc", "Huy Đức"),
+            ("Lịch Sử Do Thái", "Paul Johnson"),
+            ("Những Năm Tháng Không Thể Nào Quên", "Võ Nguyên Giáp"),
         ],
     }
 
-    # Làm phẳng danh sách (Thể loại, Tên sách, Tác giả cố định)
-    base_books = []
-    for genre, items in catalog_by_genre.items():
-        for title, author in items:
-            base_books.append((genre, title, author))
+    editions = [
+        "",
+        " (Tái bản 2023)",
+        " (Tái bản 2024)",
+        " (Bản đặc biệt)",
+        " - Tập 1",
+        " - Tập 2",
+        " (Bìa cứng)",
+        " (Ấn bản kỷ niệm)",
+        " - NXB Trẻ",
+        " - NXB Kim Đồng",
+        " - NXB Nhã Nam",
+        " - NXB Tổng Hợp",
+    ]
 
-    # 2. SINH BOOKS.CSV (Mỗi mã sách S000001.. có tác giả & thể loại nhất quán)
-    books_path = os.path.join(output_dir, "books.csv")
-    book_ids = [f"S{i:06d}" for i in range(1, n_books + 1)]
-    book_stock = {}  # Lưu số bản hiện có của từng mã sách để đối soát khi cho mượn
+    genres = list(book_catalog.keys())
+    books_data = []
 
-    with open(books_path, mode="w", newline="", encoding="utf-8") as f:
+    for i in range(1, n_books + 1):
+        ma_sach = f"S{i:06d}"
+        the_loai = random.choice(genres)
+        base_title, tac_gia = random.choice(book_catalog[the_loai])
+
+        # Nếu n lớn, thêm hậu tố tái bản/tập/NXB để không bị trùng tên quá đơn điệu
+        if i <= 150:
+            ten_sach = base_title
+        else:
+            suffix = random.choice(editions)
+            vol_num = f" (Quyển {(i % 20) + 1})" if i > 1000 and suffix == "" else suffix
+            ten_sach = f"{base_title}{vol_num}"
+
+        nam_xb = random.randint(2005, 2025)
+        so_trang = random.choice([128, 160, 192, 224, 256, 312, 368, 420, 512, 640])
+
+        # Khoảng 8% sách đang hết bản (so_ban = 0) để kích hoạt tính năng Hàng đợi Queue
+        if random.random() < 0.08:
+            so_ban = 0
+        else:
+            so_ban = random.choices([1, 2, 3, 4, 5, 7, 10], weights=[25, 25, 20, 12, 8, 5, 5])[0]
+
+        books_data.append([ma_sach, ten_sach, tac_gia, the_loai, nam_xb, so_trang, so_ban])
+
+    with open(os.path.join(output_dir, "books.csv"), mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["ma_sach", "ten_sach", "tac_gia", "the_loai", "nam_xb", "so_trang", "so_ban"])
+        writer.writerows(books_data)
 
-        for idx, b_id in enumerate(book_ids):
-            genre, base_title, fixed_author = base_books[idx % len(base_books)]
-            edition_num = (idx // len(base_books)) + 1
+# 2. Kho dữ liệu Độc giả (Ưu tiên danh sách lớp 28 người, sau đó bổ sung ngẫu nhiên nếu n_readers > 28)
+    class_list = [
+        ("Nguyễn Quỳnh", "Anh", "Nữ"),
+        ("Nguyễn Thị Phương", "Anh", "Nữ"),
+        ("Trần Minh", "Ánh", "Nữ"),
+        ("Phạm Tiến", "Duẩn", "Nam"),
+        ("Lê Việt", "Dũng", "Nam"),
+        ("Nguyễn Thùy", "Dương", "Nữ"),
+        ("Nguyễn Thu", "Hằng", "Nữ"),
+        ("Nguyễn Thị Xuân", "Hiếu", "Nữ"),
+        ("Lê Mai Ngọc", "Huyền", "Nữ"),
+        ("Nguyễn Khánh", "Huyền", "Nữ"),
+        ("Nguyễn Thị Minh", "Khánh", "Nữ"),
+        ("Lê Sỹ", "Kiệt", "Nam"),
+        ("Phạm Thị Diệu", "Linh", "Nữ"),
+        ("Nguyễn Tuyết", "Mai", "Nữ"),
+        ("Vũ Lê Bảo", "Nguyên", "Nữ"),
+        ("Trần Tùy", "Phong", "Nam"),
+        ("Nguyễn Mai", "Phương", "Nữ"),
+        ("Nguyễn Nhật", "Quang", "Nam"),
+        ("Nguyễn Thị Phương", "Thảo", "Nữ"),
+        ("Nguyễn Thị Phương", "Thảo", "Nữ"),
+        ("Phạm Thanh", "Thảo", "Nữ"),
+        ("Nguyễn Thu", "Trà", "Nữ"),
+        ("Nguyễn Mỹ", "Trang", "Nữ"),
+        ("Nguyễn Mỹ", "Trâm", "Nữ"),
+        ("Trần Bảo", "Trung", "Nam"),
+        ("Trần Tuấn", "Tú", "Nam"),
+        ("Chu Hồng", "Vân", "Nữ"),
+        ("Chung Quế", "Linh", "Nữ"),
+    ]
 
-            # Nếu số đầu sách n lớn hơn kho gốc, đánh số tái bản/tập rõ ràng nhưng vẫn giữ nguyên tác giả
-            if edition_num == 1:
-                full_title = base_title
-            else:
-                full_title = f"{base_title} (Tái bản lần {edition_num})"
+    ho_list = [
+        "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ",
+        "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đinh", "Trịnh", "Đoàn"
+    ]
+    dem_nam = ["Văn", "Hữu", "Đức", "Minh", "Quang", "Hoàng", "Tuấn", "Anh", "Gia", "Bảo", "Quốc", "Thế", "Xuân", "Thành"]
+    ten_nam = ["An", "Bình", "Cường", "Dũng", "Đạt", "Hải", "Hiếu", "Huy", "Hùng", "Khang", "Khoa", "Khôi", "Lâm", "Long", "Nam", "Nghĩa", "Phong", "Phúc", "Quân", "Sơn", "Thắng", "Thịnh", "Trung", "Tú", "Việt", "Vinh"]
 
-            nam_xb = random.randint(2016, 2026)
-            so_trang = random.randint(160, 620)
-            initial_copies = random.randint(2, 7)  # Ban đầu thư viện nhập 2-7 bản cho mỗi đầu sách
-            book_stock[b_id] = initial_copies
+    dem_nu = ["Thị", "Ngọc", "Thu", "Minh", "Thanh", "Phương", "Khánh", "Bảo", "Gia", "Hồng", "Lan", "Mai", "Quỳnh", "Thùy", "Yến"]
+    ten_nu = ["Anh", "Chi", "Châu", "Dung", "Giang", "Hà", "Hạnh", "Hoa", "Hương", "Lan", "Linh", "Ly", "Mai", "My", "Nga", "Ngân", "Nhi", "Nhung", "Oanh", "Phương", "Quyên", "Tâm", "Thảo", "Thu", "Thủy", "Trang", "Trinh", "Uyên", "Vân", "Vy"]
 
-            writer.writerow([b_id, full_title, fixed_author, genre, nam_xb, so_trang, initial_copies])
+    n_readers = max(len(class_list), n_books // 2)
+    reader_ids = random.sample(range(100000, 999999), n_readers)
+    readers_data = []
 
-    # 3. SINH READERS.CSV (Họ + Tên đệm + Tên phong phú, đúng giới tính, không trùng lặp vô lý)
-    ho_list = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương"]
-    dem_nam = ["Văn", "Minh", "Hoàng", "Đức", "Quốc", "Tuấn", "Quang", "Hữu", "Công", "Gia", "Bảo", "Thành", "Anh", "Duy", "Nhật"]
-    ten_nam = ["An", "Bình", "Cường", "Dũng", "Huy", "Khánh", "Khang", "Khoa", "Long", "Minh", "Nam", "Phong", "Phúc", "Quân", "Sơn", "Thắng", "Thịnh", "Trung", "Tú", "Việt"]
-
-    dem_nu = ["Thị", "Thu", "Ngọc", "Thanh", "Mai", "Lan", "Phương", "Thảo", "Hồng", "Kim", "Khánh", "Minh", "Ánh", "Bích", "Diệu"]
-    ten_nu = ["Anh", "Chi", "Châu", "Dung", "Giang", "Hà", "Hạnh", "Hoa", "Hương", "Huyền", "Linh", "Ly", "My", "Nga", "Ngọc", "Nhi", "Nhung", "Oanh", "Phương", "Quyên", "Tâm", "Thảo", "Thư", "Trang", "Trinh", "Uyên", "Vân", "Vy", "Yến"]
-
-    readers_path = os.path.join(output_dir, "readers.csv")
-    unique_card_ids = random.sample(range(100000, 999999), n_readers)
-    active_readers = []
-
-    with open(readers_path, mode="w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["ma_the", "ho", "ten", "phai", "trang_thai"])
-
-        for cid in unique_card_ids:
+    for idx, cid in enumerate(reader_ids):
+        if idx < len(class_list):
+            ho_full, ten, gioi_tinh = class_list[idx]
+            trang_thai = 1  # Toàn bộ thành viên lớp đều đang hoạt động
+        else:
+            gioi_tinh = random.choice(["Nam", "Nữ"])
             ho_chinh = random.choice(ho_list)
-            if random.random() < 0.5:
-                phai = "Nam"
-                ho_va_dem = f"{ho_chinh} {random.choice(dem_nam)}"
+            if gioi_tinh == "Nam":
+                ho_full = f"{ho_chinh} {random.choice(dem_nam)}"
                 ten = random.choice(ten_nam)
             else:
-                phai = "Nữ"
-                ho_va_dem = f"{ho_chinh} {random.choice(dem_nu)}"
+                ho_full = f"{ho_chinh} {random.choice(dem_nu)}"
                 ten = random.choice(ten_nu)
-
             trang_thai = 1 if random.random() < 0.95 else 0
-            if trang_thai == 1:
-                active_readers.append(cid)
-            writer.writerow([cid, ho_va_dem, ten, phai, trang_thai])
 
-    # 4. SINH BORROWS.CSV (Ràng buộc logic: tối đa 3 cuốn/người, không mượn trùng sách, trừ kho thực tế)
-    borrows_path = os.path.join(output_dir, "borrows.csv")
-    today = datetime.now()
-    reader_active_books = {cid: set() for cid in active_readers}
+        readers_data.append([cid, ho_full, ten, gioi_tinh, trang_thai])
 
-    with open(borrows_path, mode="w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(output_dir, "readers.csv"), mode="w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["ma_the", "ho", "ten", "gioi_tinh", "trang_thai"])
+        writer.writerows(readers_data)
+
+    # 3. Dữ liệu Mượn / Trả theo quy luật thực tế (Pareto: 20% sách hot chiếm 80% lượt mượn)
+    n_borrows = n_books * 3
+    now = datetime.now()
+    active_readers = [r[0] for r in readers_data if r[4] == 1]
+    all_book_ids = [b[0] for b in books_data]
+
+    # Tạo trọng số mượn giảm dần để có Top 10 sách mượn nhiều rõ rệt
+    book_weights = [1.0 / ((idx + 1) ** 0.75) for idx in range(n_books)]
+    # Xáo trộn trọng số một chút để sách hot phân bố đều các mã
+    shuffled_books = all_book_ids[:]
+    random.shuffle(shuffled_books)
+
+    borrows_data = []
+    active_borrow_count = {cid: 0 for cid in reader_ids}
+
+    for _ in range(n_borrows):
+        cid = random.choice(active_readers)
+        bid = random.choices(shuffled_books, weights=book_weights, k=1)[0]
+
+        # Phân bố ngày mượn trong vòng 365 ngày qua (tăng nhẹ vào mùa tựu trường tháng 9-11)
+        days_ago = random.randint(1, 365)
+        ngay_muon_dt = now - timedelta(days=days_ago)
+        ngay_muon = ngay_muon_dt.strftime("%Y-%m-%d")
+
+        # 88% đã trả (1), 10% đang mượn (0), 2% làm mất (2)
+        rand_st = random.random()
+        if rand_st < 0.88:
+            trang_thai = 1
+            hold_days = random.randint(1, 14)
+            ngay_tra_dt = min(now, ngay_muon_dt + timedelta(days=hold_days))
+            ngay_tra = ngay_tra_dt.strftime("%Y-%m-%d")
+        elif rand_st < 0.98 and active_borrow_count[cid] < 3:
+            # Một số đang mượn trong hạn (1-6 ngày), một số quá hạn (8-25 ngày) để test Tab 4
+            trang_thai = 0
+            recent_days = random.choice([2, 4, 6, 9, 12, 18, 25])
+            ngay_muon_dt = now - timedelta(days=recent_days)
+            ngay_muon = ngay_muon_dt.strftime("%Y-%m-%d")
+            ngay_tra = ""
+            active_borrow_count[cid] += 1
+        else:
+            trang_thai = 2
+            ngay_tra = (min(now, ngay_muon_dt + timedelta(days=random.randint(5, 20)))).strftime("%Y-%m-%d")
+
+        borrows_data.append([cid, bid, ngay_muon, ngay_tra, trang_thai])
+
+    with open(os.path.join(output_dir, "borrows.csv"), mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["ma_the", "ma_sach", "ngay_muon", "ngay_tra", "trang_thai"])
+        writer.writerows(borrows_data)
 
-        for _ in range(n_borrows):
-            cid = random.choice(active_readers)
-            b_id = random.choice(book_ids)
-            r_val = random.random()
+    # 4. Dữ liệu Hàng đợi đặt trước (Queue) CHỈ dành cho những sách đã hết bản (so_ban == 0)
+    out_of_stock_books = [b[0] for b in books_data if b[6] == 0]
+    queues_data = []
 
-            # 88% giao dịch lịch sử đã trả (trang_thai = 1)
-            if r_val < 0.88:
-                borrow_dt = today - timedelta(days=random.randint(15, 340))
-                return_dt = borrow_dt + timedelta(days=random.randint(1, 14))
-                writer.writerow([cid, b_id, borrow_dt.strftime("%Y-%m-%d"), return_dt.strftime("%Y-%m-%d"), 1])
+    for bid in out_of_stock_books:
+        # 60% sách hết bản sẽ có từ 1 đến 6 độc giả đang xếp hàng chờ
+        if random.random() < 0.6:
+            q_len = random.randint(1, 6)
+            waiting_readers = random.sample(active_readers, min(q_len, len(active_readers)))
+            for idx, cid in enumerate(waiting_readers):
+                # Người đặt trước có ngày đặt sớm hơn người đặt sau (đúng thứ tự FIFO)
+                ngay_dat = (now - timedelta(days=(q_len - idx) * 2)).strftime("%Y-%m-%d")
+                queues_data.append([bid, cid, ngay_dat])
 
-            # 10% giao dịch đang mượn (trang_thai = 0): phải còn bản trong kho, chưa quá 3 cuốn & không trùng sách
-            elif r_val < 0.98 and book_stock[b_id] > 0 and len(reader_active_books[cid]) < 3 and b_id not in reader_active_books[cid]:
-                days_ago = random.randint(1, 22)  # > 7 ngày sẽ tự động tính là quá hạn
-                borrow_dt = today - timedelta(days=days_ago)
-                book_stock[b_id] -= 1
-                reader_active_books[cid].add(b_id)
-                writer.writerow([cid, b_id, borrow_dt.strftime("%Y-%m-%d"), "", 0])
-
-            # 2% làm mất sách (trang_thai = 2)
-            else:
-                borrow_dt = today - timedelta(days=random.randint(20, 250))
-                writer.writerow([cid, b_id, borrow_dt.strftime("%Y-%m-%d"), borrow_dt.strftime("%Y-%m-%d"), 2])
-
-    # Cập nhật lại số bản tồn kho thực tế vào books.csv sau khi trừ các bản đang cho mượn
-    with open(books_path, mode="r", encoding="utf-8") as f:
-        rows = list(csv.reader(f))
-    for i in range(1, len(rows)):
-        b_id = rows[i][0]
-        rows[i][6] = str(book_stock[b_id])
-    with open(books_path, mode="w", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerows(rows)
-
-    # 5. SINH QUEUES.CSV: Chỉ tạo hàng đợi đặt trước cho những đầu sách thực sự đã hết bản (so_ban == 0)
-    out_of_stock_ids = [b_id for b_id, qty in book_stock.items() if qty == 0]
-    queues_path = os.path.join(output_dir, "queues.csv")
-
-    with open(queues_path, mode="w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(output_dir, "queues.csv"), mode="w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["ma_sach", "ma_the", "ngay_dat"])
-        for b_id in out_of_stock_ids[:250]:
-            q_len = random.randint(1, 4)
-            # Chọn những độc giả đang hoạt động và chưa giữ cuốn sách này
-            candidates = [cid for cid in active_readers if b_id not in reader_active_books[cid]]
-            waiting_readers = random.sample(candidates, min(q_len, len(candidates)))
-            for idx, cid in enumerate(waiting_readers):
-                res_dt = today - timedelta(days=(len(waiting_readers) - idx))
-                writer.writerow([b_id, cid, res_dt.strftime("%Y-%m-%d")])
-
-    return books_path, readers_path, borrows_path, queues_path
+        writer.writerows(queues_data)
