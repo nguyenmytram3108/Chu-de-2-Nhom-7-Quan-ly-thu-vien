@@ -6,60 +6,84 @@ from data_structures import Book, BookBST, merge_sort, linear_search_by_id, bina
 plt.rcParams["font.sans-serif"] = ["Segoe UI", "Arial", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
-def run_search_benchmark_and_plot(sizes=(1000, 5000, 10000, 50000, 100000), n_queries=500):
-    random.seed(42)
+
+def _measure_min_avg_ms(search_fn, queries, repeats=5):
+    """Đo thời gian thực thi `repeats` lần (mặc định 5 lần) và lấy giá trị nhỏ nhất (ms / 1 truy vấn)
+    theo đúng yêu cầu Mục 4.3 của đề cương BTL."""
+    best_total_sec = float("inf")
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        for q in queries:
+            search_fn(q)
+        elapsed = time.perf_counter() - t0
+        if elapsed < best_total_sec:
+            best_total_sec = elapsed
+    return (best_total_sec / len(queries)) * 1000
+
+
+def run_search_benchmark_and_plot(
+    sizes=(1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000),
+    n_queries=500,
+    repeats=5,
+    seed=42,
+):
+    rng = random.Random(seed)
     t_unsorted, t_binary, t_bst = [], [], []
-    log_lines = []
+    log_lines = [
+        f"Cấu hình đo: Seed = {seed} | Số truy vấn/lần = {n_queries} | Lặp {repeats} lần lấy MIN\n"
+        + "-" * 86
+    ]
 
     for n in sizes:
+        # 1. Tạo danh sách sách đã sắp xếp theo mã tăng dần
         books_sorted = [
-            Book(f"S{i:06d}", f"Sách mẫu {i}", f"Tác giả {i%50}", "Tin học", 2024, 300, 5)
+            Book(f"S{i:06d}", f"Sách mẫu {i}", f"Tác giả {i % 50}", "Tin học", 2024, 300, 5)
             for i in range(1, n + 1)
         ]
+
+        # 2. Mảng chưa sắp xếp (xáo trộn với seed cố định)
         books_unsorted = books_sorted[:]
-        random.shuffle(books_unsorted)
+        rng.shuffle(books_unsorted)
 
+        # 3. Xây dựng cây BST bằng bulk_insert (xáo trộn seed cố định chống suy biến)
         bst = BookBST()
-        for b in books_unsorted:
-            bst.insert(b)
+        bst.bulk_insert(books_sorted, seed=seed)
 
-        queries = [f"S{random.randint(1, int(n * 1.1)):06d}" for _ in range(n_queries)]
+        # 4. Sinh tập truy vấn gồm cả mã có thật (90%) và mã không tồn tại (10%)
+        queries = [f"S{rng.randint(1, int(n * 1.1)):06d}" for _ in range(n_queries)]
 
-        t0 = time.perf_counter()
-        for q in queries:
-            linear_search_by_id(books_unsorted, q)
-        avg_unsorted = ((time.perf_counter() - t0) / n_queries) * 1000
-
-        t0 = time.perf_counter()
-        for q in queries:
-            binary_search_by_id(books_sorted, q)
-        avg_binary = ((time.perf_counter() - t0) / n_queries) * 1000
-
-        t0 = time.perf_counter()
-        for q in queries:
-            bst.search(q)
-        avg_bst = ((time.perf_counter() - t0) / n_queries) * 1000
-
-        t_unsorted.append(avg_unsorted)
-        t_binary.append(avg_binary)
-        t_bst.append(avg_bst)
-        log_lines.append(
-            f"n = {n:<7} | Chưa sắp: {avg_unsorted:8.4f} ms | "
-            f"Binary: {avg_binary:8.5f} ms | BST: {avg_bst:8.5f} ms"
+        # 5. Đo 5 lần lấy MIN cho từng cấu trúc dữ liệu
+        min_unsorted = _measure_min_avg_ms(
+            lambda q: linear_search_by_id(books_unsorted, q), queries, repeats=repeats
+        )
+        min_binary = _measure_min_avg_ms(
+            lambda q: binary_search_by_id(books_sorted, q), queries, repeats=repeats
+        )
+        min_bst = _measure_min_avg_ms(
+            lambda q: bst.search(q), queries, repeats=repeats
         )
 
-    plt.figure(figsize=(8.5, 5.2))
+        t_unsorted.append(min_unsorted)
+        t_binary.append(min_binary)
+        t_bst.append(min_bst)
+        log_lines.append(
+            f"n = {n:<7} | Linear (chưa sắp): {min_unsorted:8.4f} ms | "
+            f"Binary (đã sắp): {min_binary:8.5f} ms | BST: {min_bst:8.5f} ms"
+        )
+
+    plt.figure(figsize=(8.8, 5.4))
     plt.loglog(sizes, t_unsorted, marker="o", linewidth=2, color="#dc2626", label="Mảng chưa sắp - Linear O(n)")
     plt.loglog(sizes, t_binary, marker="s", linewidth=2, color="#2563eb", label="Mảng đã sắp - Binary O(log n)")
     plt.loglog(sizes, t_bst, marker="^", linewidth=2, color="#16a34a", label="Cây BST - O(log n)")
-    plt.title("So sánh thời gian tìm kiếm theo mã (Biểu đồ Log–Log)", fontsize=12, fontweight="bold")
-    plt.xlabel("Kích thước dữ liệu n [thang log]")
-    plt.ylabel("Thời gian trung bình 1 truy vấn (ms) [thang log]")
+    plt.title(f"So sánh thời gian tìm kiếm theo mã (Biểu đồ Log–Log, Min {repeats} lần đo)", fontsize=12, fontweight="bold")
+    plt.xlabel("Kích thước dữ liệu n (tăng gấp đôi) [thang log]")
+    plt.ylabel("Thời gian nhỏ nhất 1 truy vấn (ms) [thang log]")
     plt.grid(True, which="both", linestyle="--", alpha=0.6)
     plt.legend()
     plt.tight_layout()
     plt.show()
     return "\n".join(log_lines)
+
 
 def plot_top10_books(books_list):
     sorted_books = merge_sort(books_list, key_fn=lambda b: b.luot_muon, reverse=True)
@@ -79,6 +103,7 @@ def plot_top10_books(books_list):
     plt.tight_layout()
     plt.show()
 
+
 def plot_monthly_borrows(borrow_records):
     month_counts = [0] * 12
     for rec in borrow_records:
@@ -95,6 +120,7 @@ def plot_monthly_borrows(borrow_records):
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.tight_layout()
     plt.show()
+
 
 def plot_queue_length_over_time(queue_history):
     steps = [item[0] for item in queue_history]

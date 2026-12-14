@@ -167,7 +167,7 @@
 
     def action_run_benchmark(self):
         self.txt_bench.delete("1.0", tk.END)
-        self.txt_bench.insert(tk.END, "Đang chạy thực nghiệm trên 5 mốc kích thước (1.000 -> 100.000)...\n\n")
+        self.txt_bench.insert(tk.END, "Đang chạy thực nghiệm trên 8 mốc kích thước tăng gấp đôi (1.000 -> 128.000, đo 5 lần lấy Min)...\n\n")
         self.root.update_idletasks()
         rep = run_search_benchmark_and_plot()
         self.txt_bench.insert(tk.END, rep + "\n\nĐã xuất biểu đồ Log-Log!")
