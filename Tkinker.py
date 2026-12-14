@@ -14,6 +14,8 @@ from data_structures import (
     merge_sort,
     binary_search_by_id,
     linear_search_substring,
+    load_books,
+    load_readers,
 )
 from data_generator import generate_library_csv
 from analytics_charts import (
@@ -315,6 +317,13 @@ class UnifiedLibraryApp:
         paned.add(frm_left, weight=3)
 
         cols_h = ("ma_sach", "ten_sach", "ngay_muon", "ngay_tra", "so_ngay", "trang_thai")
+        self.hist_oldest_first = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            frm_left,
+            text="Xem từ cũ đến mới (duyệt ngược từ tail theo prev)",
+            variable=self.hist_oldest_first,
+            command=self.action_check_reader_history,
+        ).pack(anchor=tk.W, pady=(0, 3))
         self.tree_hist = ttk.Treeview(frm_left, columns=cols_h, show="headings", height=13)
         for c, h, w in zip(cols_h, ["Mã Sách", "Tên Sách", "Ngày Mượn", "Ngày Trả", "Giữ", "Trạng Thái"], [80, 210, 95, 95, 60, 140]):
             self.tree_hist.heading(c, text=h)
@@ -353,7 +362,7 @@ class UnifiedLibraryApp:
     def setup_tab_stats(self):
         frm = ttk.Frame(self.tab_stats, padding=15)
         frm.pack(fill=tk.X)
-        ttk.Button(frm, text="Top 10 Sách Mượn Nhiều (Cột ngang)", command=lambda: plot_top10_books(self.books_unsorted) if self.books_unsorted else None).pack(side=tk.LEFT, padx=6)
+        ttk.Button(frm, text="Top 10 Sách Mượn Nhiều (Cột ngang)", command=self.action_top10).pack(side=tk.LEFT, padx=6)
         ttk.Button(frm, text="Lượt Mượn Theo Tháng (Đường)", command=lambda: plot_monthly_borrows(self.borrow_records) if self.borrow_records else None).pack(side=tk.LEFT, padx=6)
         ttk.Button(frm, text="Độ Dài Hàng Đợi Theo Thời Gian", command=lambda: plot_queue_length_over_time(self.queue_timeline)).pack(side=tk.LEFT, padx=6)
         ttk.Button(frm, text="Đếm Đệ Quy Sách Hết Bản (BST)", command=self.action_recursive_count).pack(side=tk.LEFT, padx=6)
@@ -394,21 +403,31 @@ class UnifiedLibraryApp:
             for row in csv.DictReader(f):
                 self.books_sorted_id.append(Book(row["ma_sach"], row["ten_sach"], row["tac_gia"], row["the_loai"], row["nam_xb"], row["so_trang"], row["so_ban"], 0))
 
-        self.books_unsorted = self.books_sorted_id[:]
-        random.seed(42)
-        random.shuffle(self.books_unsorted)
+        # Mảng đã sắp theo mã để tìm nhị phân (không tin thứ tự trong tệp)
+        self.books_sorted_id = merge_sort(self.books_sorted_id, key_fn=lambda b: b.ma_sach)
+
+        # Nạp BST bằng bulk_insert (thứ tự xáo trộn, seed cố định) để cây không suy biến
         self.book_bst = BookBST()
-        for b in self.books_unsorted:
-            self.book_bst.insert(b)
+        books_added, books_dup = load_books(self.book_bst, self.books_sorted_id)
+        if books_dup:
+            # Mã sách trùng bị BST từ chối: loại luôn khỏi các danh sách còn lại để các cấu trúc khớp nhau
+            seen = set()
+            unique_books = []
+            for b in self.books_sorted_id:
+                if b.ma_sach not in seen:
+                    seen.add(b.ma_sach)
+                    unique_books.append(b)
+            self.books_sorted_id = unique_books
+
+        self.books_unsorted = self.books_sorted_id[:]
+        random.Random(42).shuffle(self.books_unsorted)
 
         readers_raw = []
         with open(r_path, mode="r", encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 readers_raw.append(ReaderCard(row["ma_the"], row["ho"], row["ten"], row["gioi_tinh"], row["trang_thai"]))
-        random.shuffle(readers_raw)
         self.reader_bst = ReaderBST()
-        for r in readers_raw:
-            self.reader_bst.insert(r)
+        readers_added, readers_dup = load_readers(self.reader_bst, readers_raw)
 
         self.borrow_records = []
         with open(m_path, mode="r", encoding="utf-8") as f:
@@ -432,7 +451,11 @@ class UnifiedLibraryApp:
 
         self._refresh_books_table(self.books_sorted_id)
         self._refresh_readers_table("id")
-        self.status_var.set(f"Nạp thành công {len(self.books_sorted_id)} sách, {len(readers_raw)} độc giả, {len(self.borrow_records)} lượt mượn và {total_queued} lượt đặt trước trong Queue.")
+        self.status_var.set(
+            f"Nạp thành công {books_added} sách ({books_dup} mã trùng bị từ chối), "
+            f"{readers_added} độc giả ({readers_dup} mã thẻ trùng bị từ chối), "
+            f"{len(self.borrow_records)} lượt mượn và {total_queued} lượt đặt trước trong Queue."
+        )
 
     def action_sort_books(self, mode):
         if not self.books_unsorted:
@@ -497,7 +520,9 @@ class UnifiedLibraryApp:
             return
         st = 1 if self.cb_r_status.get().startswith("1") else 0
         cid = self.reader_bst.generate_unique_id()
-        self.reader_bst.insert(ReaderCard(cid, ho, ten, gioi_tinh, st))
+        if not self.reader_bst.insert(ReaderCard(cid, ho, ten, gioi_tinh, st)):
+            messagebox.showerror("Lỗi", f"Mã thẻ {cid} đã tồn tại, không thể thêm!")
+            return
         self._refresh_readers_table("id")
         messagebox.showinfo("Thành công", f"Đã tạo thẻ độc giả mới với Mã tự động: {cid}")
 
