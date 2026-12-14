@@ -69,26 +69,43 @@ class BookBSTNode:
 class BookBST:
     def __init__(self):
         self.root = None
+        self.last_duplicates = 0
 
     def insert(self, book):
+        """Thêm sách bằng vòng lặp (không đệ quy, nên không tràn ngăn xếp khi cây lệch).
+        Trả về True nếu thêm mới; False nếu mã sách đã có (KHÔNG ghi đè)."""
+        new_node = BookBSTNode(book)
         if not self.root:
-            self.root = BookBSTNode(book)
-        else:
-            self._insert_rec(self.root, book)
+            self.root = new_node
+            return True
+        curr = self.root
+        while True:
+            if book.ma_sach < curr.book.ma_sach:
+                if not curr.left:
+                    curr.left = new_node
+                    return True
+                curr = curr.left
+            elif book.ma_sach > curr.book.ma_sach:
+                if not curr.right:
+                    curr.right = new_node
+                    return True
+                curr = curr.right
+            else:
+                return False
 
-    def _insert_rec(self, node, book):
-        if book.ma_sach < node.book.ma_sach:
-            if not node.left:
-                node.left = BookBSTNode(book)
-            else:
-                self._insert_rec(node.left, book)
-        elif book.ma_sach > node.book.ma_sach:
-            if not node.right:
-                node.right = BookBSTNode(book)
-            else:
-                self._insert_rec(node.right, book)
-        else:
-            node.book = book
+    def bulk_insert(self, books, seed=42):
+        """Nạp nhiều sách theo thứ tự đã xáo trộn (seed cố định).
+        Tệp sách ghi mã tăng dần; thêm đúng thứ tự đó sẽ làm cây suy biến thành
+        danh sách (chiều cao n). Xáo trộn cho chiều cao cỡ log n.
+        Trả về số sách được thêm mới."""
+        order = list(books)
+        random.Random(seed).shuffle(order)
+        added = 0
+        for b in order:
+            if self.insert(b):
+                added += 1
+        self.last_duplicates = len(order) - added   # số mã trùng bị từ chối
+        return added
 
     def search(self, ma_sach):
         curr = self.root
@@ -100,7 +117,7 @@ class BookBST:
             else:
                 curr = curr.right
         return None
-    
+
     def delete(self, ma_sach):
         self.root = self._delete_rec(self.root, ma_sach)
 
@@ -168,6 +185,46 @@ class BorrowDoublyList:
             self.head.prev = node
             self.head = node
 
+    def insert_last(self, ma_sach, ten_sach, ngay_muon, ngay_tra="", trang_thai=0):
+        """Thêm lượt mượn ở cuối danh sách, O(1) nhờ con trỏ tail."""
+        node = BorrowNode(ma_sach, ten_sach, ngay_muon, ngay_tra, trang_thai)
+        if not self.tail:
+            self.head = self.tail = node
+        else:
+            node.prev = self.tail
+            self.tail.next = node
+            self.tail = node
+
+    def history_newest_first(self):
+        """Lịch sử từ mới đến cũ: duyệt xuôi từ head theo next."""
+        res = []
+        curr = self.head
+        while curr:
+            res.append(curr)
+            curr = curr.next
+        return res
+
+    def history_oldest_first(self):
+        """Lịch sử từ cũ đến mới: duyệt ngược từ tail theo prev (dùng được nhờ danh sách kép)."""
+        res = []
+        curr = self.tail
+        while curr:
+            res.append(curr)
+            curr = curr.prev
+        return res
+
+    def remove_node(self, node):
+        """Xóa một nút đã biết vị trí trong O(1) nhờ prev và next."""
+        if node.prev:
+            node.prev.next = node.next
+        else:
+            self.head = node.next
+        if node.next:
+            node.next.prev = node.prev
+        else:
+            self.tail = node.prev
+        node.prev = node.next = None
+
     def get_active_borrows(self):
         res = []
         curr = self.head
@@ -207,6 +264,7 @@ class ReaderBSTNode:
 class ReaderBST:
     def __init__(self):
         self.root = None
+        self.last_duplicates = 0
 
     def generate_unique_id(self):
         while True:
@@ -215,22 +273,37 @@ class ReaderBST:
                 return cid
 
     def insert(self, reader):
+        """Thêm thẻ bằng vòng lặp. Trả về True nếu thêm mới; False nếu mã thẻ đã có
+        (không ghi đè, cùng quy tắc với BookBST)."""
+        new_node = ReaderBSTNode(reader)
         if not self.root:
-            self.root = ReaderBSTNode(reader)
-        else:
-            self._insert_rec(self.root, reader)
+            self.root = new_node
+            return True
+        curr = self.root
+        while True:
+            if reader.ma_the < curr.reader.ma_the:
+                if not curr.left:
+                    curr.left = new_node
+                    return True
+                curr = curr.left
+            elif reader.ma_the > curr.reader.ma_the:
+                if not curr.right:
+                    curr.right = new_node
+                    return True
+                curr = curr.right
+            else:
+                return False
 
-    def _insert_rec(self, node, reader):
-        if reader.ma_the < node.reader.ma_the:
-            if not node.left:
-                node.left = ReaderBSTNode(reader)
-            else:
-                self._insert_rec(node.left, reader)
-        elif reader.ma_the > node.reader.ma_the:
-            if not node.right:
-                node.right = ReaderBSTNode(reader)
-            else:
-                self._insert_rec(node.right, reader)
+    def bulk_insert(self, readers, seed=42):
+        """Nạp nhiều thẻ theo thứ tự đã xáo trộn (seed cố định). Trả về số thẻ được thêm."""
+        order = list(readers)
+        random.Random(seed).shuffle(order)
+        added = 0
+        for r in order:
+            if self.insert(r):
+                added += 1
+        self.last_duplicates = len(order) - added   # số mã thẻ trùng bị từ chối
+        return added
 
     def search(self, ma_the):
         try:
@@ -321,6 +394,38 @@ def binary_search_by_id(sorted_books, target_id):
             right = mid - 1
     return None
 
+def contains_substring(text, pattern):
+    """So khớp chuỗi con tự cài đặt (không dùng toán tử `in`): với mỗi vị trí i trong text,
+    so từng ký tự với pattern. Thời gian O(len(text) * len(pattern)) xấu nhất."""
+    n, m = len(text), len(pattern)
+    if m == 0:
+        return True
+    for i in range(n - m + 1):
+        j = 0
+        while j < m and text[i + j] == pattern[j]:
+            j += 1
+        if j == m:
+            return True
+    return False
+
 def linear_search_substring(books_list, keyword):
     kw = keyword.lower().strip()
-    return [b for b in books_list if kw in b.ten_sach.lower()]
+    return [b for b in books_list if contains_substring(b.ten_sach.lower(), kw)]
+
+def top_n_borrowed(books, n=10):
+    """Top n sách mượn nhiều nhất: merge sort theo luot_muon giảm dần rồi lấy n phần tử đầu.
+    O(N log N). Merge sort ổn định nên sách cùng lượt mượn giữ nguyên thứ tự ban đầu."""
+    return merge_sort(list(books), lambda b: b.luot_muon, reverse=True)[:n]
+
+
+def load_books(book_bst, books):
+    """Nạp sách vào BST: LUÔN dùng bulk_insert (thứ tự xáo trộn, seed cố định), không gọi insert
+    lần lượt theo thứ tự tệp. Trả về (số sách thêm mới, số mã trùng bị từ chối)."""
+    added = book_bst.bulk_insert(books)
+    return added, book_bst.last_duplicates
+
+
+def load_readers(reader_bst, readers):
+    """Nạp thẻ độc giả vào BST bằng bulk_insert. Trả về (số thẻ thêm mới, số mã thẻ trùng)."""
+    added = reader_bst.bulk_insert(readers)
+    return added, reader_bst.last_duplicates
