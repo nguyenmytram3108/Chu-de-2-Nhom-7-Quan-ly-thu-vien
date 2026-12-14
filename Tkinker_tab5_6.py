@@ -1,4 +1,4 @@
-    def action_check_reader_history(self):
+   def action_check_reader_history(self):
         for item in self.tree_hist.get_children():
             self.tree_hist.delete(item)
         r = self.reader_bst.search(self.ent_b_reader.get().strip())
@@ -12,12 +12,14 @@
         )
         now = datetime.now()
         st_map = {0: "0 - Đang mượn", 1: "1 - Đã trả", 2: "2 - Làm mất"}
-        curr = r.muon_tra.head
-        while curr:
+        if self.hist_oldest_first.get():
+            history = r.muon_tra.history_oldest_first()   # duyệt ngược từ tail theo prev
+        else:
+            history = r.muon_tra.history_newest_first()   # duyệt xuôi từ head theo next
+        for curr in history:
             end_dt = datetime.strptime(curr.ngay_tra, "%Y-%m-%d") if curr.ngay_tra else now
             days = (end_dt - datetime.strptime(curr.ngay_muon, "%Y-%m-%d")).days
             self.tree_hist.insert("", tk.END, values=(curr.ma_sach, curr.ten_sach, curr.ngay_muon, curr.ngay_tra, f"{days}d", st_map[curr.trang_thai]))
-            curr = curr.next
 
     def action_view_book_queue(self):
         for item in self.tree_queue.get_children():
@@ -156,6 +158,11 @@
         for row in overdue_sorted[:500]:
             self.tree_overdue.insert("", tk.END, values=(row[0], row[1], row[2], row[3], row[4], row[5], f"{row[6]} ngày"))
         self.lbl_overdue_cnt.config(text=f"Tổng cộng: {len(overdue_sorted)} lượt mượn đang quá hạn (> 7 ngày)")
+
+    def action_top10(self):
+        if not self.books_unsorted:
+            return
+        plot_top10_books(self.books_unsorted)   # bên trong gọi top_n_borrowed(..., 10)
 
     def action_recursive_count(self):
         if not self.book_bst.root:

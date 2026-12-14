@@ -1,7 +1,7 @@
 import random
 import time
 import matplotlib.pyplot as plt
-from data_structures import Book, BookBST, merge_sort, linear_search_by_id, binary_search_by_id
+from data_structures import Book, BookBST, top_n_borrowed, linear_search_by_id, binary_search_by_id
 
 plt.rcParams["font.sans-serif"] = ["Segoe UI", "Arial", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -86,9 +86,9 @@ def run_search_benchmark_and_plot(
 
 
 def plot_top10_books(books_list):
-    sorted_books = merge_sort(books_list, key_fn=lambda b: b.luot_muon, reverse=True)
-    top10 = sorted_books[:10]
-    top10.reverse()
+    # Dùng chung hàm top_n_borrowed (merge sort giảm dần theo lượt mượn, lấy 10 đầu) với phần còn lại của chương trình
+    top10 = top_n_borrowed(books_list, 10)
+    top10.reverse()   # barh vẽ từ dưới lên nên đảo để sách nhiều nhất nằm trên cùng
     labels = [f"{b.ma_sach} - {b.ten_sach[:26]}..." if len(b.ten_sach) > 26 else f"{b.ma_sach} - {b.ten_sach}" for b in top10]
     counts = [b.luot_muon for b in top10]
 
