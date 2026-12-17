@@ -732,6 +732,11 @@ class UnifiedLibraryApp:
             self.tree_overdue.insert("", tk.END, values=(row[0], row[1], row[2], row[3], row[4], row[5], f"{row[6]} ngày"))
         self.lbl_overdue_cnt.config(text=f"Tổng cộng: {len(overdue_sorted)} lượt mượn đang quá hạn (> 7 ngày)")
 
+    def action_top10(self):
+        if not self.books_unsorted:
+            return
+        plot_top10_books(self.books_unsorted)   # bên trong gọi top_n_borrowed(..., 10)
+
     def action_recursive_count(self):
         if not self.book_bst.root:
             return
