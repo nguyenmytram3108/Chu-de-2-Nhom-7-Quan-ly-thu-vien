@@ -30,7 +30,7 @@
    * Đếm đệ quy trên cây BST số đầu sách hiện đang hết bản (`so_ban == 0`).
 
 6. **Thực nghiệm So sánh Hiệu năng Tìm kiếm (Tab 6):**
-   * Đo thời gian truy vấn trung bình trên 5 mốc kích thước dữ liệu ($n \in \{1.000, 5.000, 10.000, 50.000, 100.000\}$) và xuất biểu đồ **Log–Log** so sánh trực quan giữa Linear Search $O(n)$, Binary Search $O(\log n)$ và BST $O(\log n)$.
+   * Đo thời gian truy vấn trung bình trên 8 mốc kích thước dữ liệu ($n \in \{1.000, 2.000, 4.000, 16.000, 32.000, 64.000, 128.000\}$) và xuất biểu đồ **Log–Log** so sánh trực quan giữa Linear Search $O(n)$, Binary Search $O(\log n)$ và BST $O(\log n)$.
 
 ### Cấu trúc thư mục dự án
 
@@ -54,10 +54,10 @@ Quanlithuvien/
 
 | Thành viên | Nhánh Git (`Branch`) | Tệp phụ trách chính | Nội dung đảm nhiệm |
 | :--- | :--- | :--- | :--- |
-| **Diệu Linh** | `Dieu_Linh` | `src/data_generator.py`<br>`src/file_chinh.py` *(khối nạp CSV)* | Xây dựng hàm `generate_library_csv()` sinh 4 file CSV theo phân phối Pareto; tích hợp danh sách lớp và viết hàm `action_generate_csv()`, `action_load_data()`. |
+| **Diệu Linh** | `Dieu_Linh` | `src/data_generator.py`<br>`src/file_main.py` *(khối nạp CSV)* | Xây dựng hàm `generate_library_csv()` sinh 4 file CSV theo phân phối Pareto; tích hợp danh sách lớp và viết hàm `action_generate_csv()`, `action_load_data()`. |
 | **Mỹ Trang** | `My_Trang` | `src/data_structures.py` | Thiết kế và cài đặt thủ công các CTDL & giải thuật: `BookBST`, `ReaderBST`, `BorrowDoublyList`, `ReservationQueue`, `merge_sort`, `binary_search_by_id`, `linear_search_substring`. |
-| **Mỹ Trâm** | `My_Tram` | `src/file_chinh.py` *(Tab 1–4)*<br>`src/logo.png` | Xây dựng giao diện Tkinter; lập trình toàn bộ nghiệp vụ Tab 1–4 (sắp xếp, tìm kiếm sách, CRUD độc giả, mượn/trả/báo mất, hàng đợi FIFO, lọc quá hạn). |
-| **Thu Trà** | `Thu_Tra` | `src/analytics_charts.py`<br>`src/main_gui.py` *(Tab 5–6)* | Cài đặt các hàm vẽ biểu đồ Matplotlib (`run_search_benchmark_and_plot`, `plot_top10_books`, `plot_monthly_borrows`, `plot_queue_length_over_time`) và kết nối Tab 5–6. |
+| **Mỹ Trâm** | `My_Tram` | `src/file_main.py` *(Tab 1–4)*<br>`src/logo.png` | Xây dựng giao diện Tkinter; lập trình toàn bộ nghiệp vụ Tab 1–4 (sắp xếp, tìm kiếm sách, CRUD độc giả, mượn/trả/báo mất, hàng đợi FIFO, lọc quá hạn). |
+| **Thu Trà** | `Thu_Tra` | `src/analytics_charts.py`<br>`src/file_main.py` *(Tab 5–6)* | Cài đặt các hàm vẽ biểu đồ Matplotlib (`run_search_benchmark_and_plot`, `plot_top10_books`, `plot_monthly_borrows`, `plot_queue_length_over_time`) và kết nối Tab 5–6. |
 
 ### Hướng dẫn cài đặt và chạy chương trình
 
@@ -73,10 +73,10 @@ python -m pip install matplotlib
 ```
 
 #### 3. Khởi chạy ứng dụng
-Di chuyển vào thư mục `src` và chạy tệp `main_gui.py` (đảm bảo `logo.png` nằm cùng thư mục `src/` để hiển thị logo trên thanh tiêu đề):
+Di chuyển vào thư mục `src` và chạy tệp `file_main.py` (đảm bảo `logo.png` nằm cùng thư mục `src/` để hiển thị logo trên thanh tiêu đề):
 ```bash
 cd src
-python main_gui.py
+python file_main.py
 ```
 
 #### 4. Quy trình thao tác lần đầu
